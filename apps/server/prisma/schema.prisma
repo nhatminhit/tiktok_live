@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  name       String?
+  avatarUrl  String?  @map("avatar_url")
+  password   String?
+  provider   String   @default("google")
+  providerId String?  @unique @map("provider_id")
+  plan       String   @default("free")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  widget     Widget?
+
+  @@map("users")
+}
+
+model Widget {
+  id               String   @id @default(uuid())
+  userId           String   @unique @map("user_id")
+  user             User     @relation(fields: [userId], references: [id])
+  widgetKey        String   @unique @map("widget_key")
+  tiktokUsername   String?  @map("tiktok_username")
+  tiktokRoomId     String?  @map("tiktok_room_id")
+  status           String   @default("idle")
+
+  // TTS
+  ttsEnabled       Boolean  @default(true) @map("tts_enabled")
+  ttsVoice         String   @default("vi-VN-HoaiMyNeural") @map("tts_voice")
+  ttsSpeed         Float    @default(1.0) @map("tts_speed")
+  ttsVolume        Float    @default(0.8) @map("tts_volume")
+  ttsReadName      Boolean  @default(true) @map("tts_read_name")
+  ttsPrefix        String   @default("nói:") @map("tts_prefix")
+
+  // Filter
+  filterSpam       Boolean  @default(true) @map("filter_spam")
+  filterLinks      Boolean  @default(true) @map("filter_links")
+  filterMaxLen     Int      @default(200) @map("filter_max_len")
+  blockedWords     String   @default("[]") @map("blocked_words")
+
+  // Overlay
+  overlayTheme     String   @default("default") @map("overlay_theme")
+  overlayFont      Int      @default(16) @map("overlay_font")
+  overlayMax       Int      @default(3) @map("overlay_max")
+  overlayAvatar    Boolean  @default(true) @map("overlay_avatar")
+  overlayAnimation String   @default("slide") @map("overlay_animation")
+  overlayDuration  Int      @default(5) @map("overlay_duration")
+  overlayBg        String   @default("transparent") @map("overlay_bg")
+  overlayColor     String   @default("#ffffff") @map("overlay_color")
+
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  sessions         LiveSession[]
+
+  @@map("widgets")
+}
+
+model LiveSession {
+  id             String     @id @default(uuid())
+  widgetId       String     @map("widget_id")
+  widget         Widget     @relation(fields: [widgetId], references: [id])
+  tiktokUsername String     @map("tiktok_username")
+  roomId         String?    @map("room_id")
+  status         String     @default("pending")
+  viewerCount    Int        @default(0) @map("viewer_count")
+  commentCount   Int        @default(0) @map("comment_count")
+  startedAt      DateTime?  @map("started_at")
+  endedAt        DateTime?  @map("ended_at")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  comments       Comment[]
+
+  @@map("live_sessions")
+}
+
+model Comment {
+  id           String      @id @default(uuid())
+  sessionId    String      @map("session_id")
+  session      LiveSession @relation(fields: [sessionId], references: [id])
+  username     String
+  displayName  String?     @map("display_name")
+  avatarUrl    String?     @map("avatar_url")
+  content      String
+  commentType  String      @default("text") @map("comment_type")
+  giftName     String?     @map("gift_name")
+  giftCount    Int         @default(0) @map("gift_count")
+  ttsPlayed    Boolean     @default(false) @map("tts_played")
+  filtered     Boolean     @default(false)
+  filterReason String?     @map("filter_reason")
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  @@index([sessionId])
+  @@index([createdAt])
+  @@index([username])
+  @@map("comments")
+}

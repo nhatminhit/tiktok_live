@@ -1,0 +1,26 @@
+{
+  "name": "tlcr",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "db:generate": "cd apps/server && npx prisma generate",
+    "db:push": "cd apps/server && npx prisma db push",
+    "db:studio": "cd apps/server && npx prisma studio"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.5.0"
+  },
+  "dependencies": {
+    "async-mutex": "^0.5.0",
+    "puppeteer-core": "^25.1.0",
+    "tough-cookie": "^6.0.1",
+    "ws": "^8.21.0"
+  }
+}
